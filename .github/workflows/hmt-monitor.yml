@@ -1,0 +1,94 @@
+name: HMT Watch Stock Monitor
+
+
+
+on:
+
+  schedule:
+
+    # Runs automatically every 5 minutes, 24/7
+
+    - cron: "*/5 * * * *"
+
+  workflow_dispatch:
+
+    inputs:
+
+      send_test_message:
+
+        description: "Send a test message to your Telegram channel?"
+
+        required: false
+
+        default: "true"
+
+        type: boolean
+
+
+
+permissions:
+
+  contents: write
+
+
+
+jobs:
+
+  check-stock:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+
+        uses: actions/checkout@v4
+
+
+
+      - name: Set up Python
+
+        uses: actions/setup-python@v5
+
+        with:
+
+          python-version: "3.11"
+
+
+
+      - name: Install dependencies
+
+        run: pip install requests beautifulsoup4
+
+
+
+      - name: Check HMT Watches stock
+
+        env:
+
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+          WATCH_KEYWORDS: ${{ secrets.WATCH_KEYWORDS }}
+
+          SEND_TEST_MESSAGE: ${{ github.event.inputs.send_test_message || 'false' }}
+
+        run: python hmt_stock_checker.py
+
+
+
+      - name: Save latest stock state
+
+        run: |
+
+          git config user.name "HMT Watch Bot"
+
+          git config user.email "bot@users.noreply.github.com"
+
+          git add seen_in_stock.json
+
+          git diff --staged --quiet || git commit -m "Update HMT stock state"
+
+          git push
+
