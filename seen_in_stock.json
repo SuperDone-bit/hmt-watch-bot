@@ -1,3 +1,5 @@
 {
-  "in_stock": {}
+  "in_stock": {
+    "pid:1253": "Product Detail"
+  }
 }
