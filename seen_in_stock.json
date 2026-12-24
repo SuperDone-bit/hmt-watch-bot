@@ -1,3 +1,8 @@
 {
-  "in_stock": {}
+  "in_stock": {
+    "pid:1264": "Product Detail",
+    "pid:1263": "Product Detail",
+    "pid:1262": "Product Detail",
+    "pid:1254": "Product Detail"
+  }
 }
